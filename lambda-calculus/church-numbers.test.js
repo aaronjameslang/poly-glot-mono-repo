@@ -11,13 +11,18 @@ LC.configure({
 });
 
 const source = fs.readFileSync("./church-numbers.lc", "utf8");
-const { inc, add, mul, pow } = LC.compile(source);
+const { nil, one, two, inc, add, mul, pow } = LC.compile(source);
 
 function unchurch(x) {
   return x((n) => n + 1)(0);
 }
 
 describe("Church Numbers", () => {
+  it("Numbers", () => {
+    assert.equal(unchurch(nil), 0);
+    assert.equal(unchurch(one), 1);
+    assert.equal(unchurch(two), 2);
+  });
   it("Increment", () => {
     assert.equal(unchurch(inc(0)), 1);
     assert.equal(unchurch(inc(1)), 2);
