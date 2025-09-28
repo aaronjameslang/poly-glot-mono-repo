@@ -1,0 +1,12 @@
+nil = \ x f . x
+one = \ x f . f x
+two = \ x f . f (f x)
+
+id = \ x . x
+inc = \ n x f . f ( n x f )
+
+add = \m n x f . m ( n x f ) f
+# add = \a b x f . one ( one x f ) f
+# add = \x f . one ( f x) f
+# add = \a b x f . f ( f x )
+# this should work
