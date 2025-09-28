@@ -42,6 +42,20 @@ describe("calcM_naive", function () {
     ];
     assert.deepEqual(calcM_naive(m, n), expected);
   });
+  it("7 x 7", function () {
+    const m = 7;
+    const n = 7;
+    const expected = [
+      [0, 1, 2, 3, 4, 5, 6],
+      [1, 0, 3, 2, 5, 4, 7],
+      [2, 3, 0, 1, 6, 7, 4],
+      [3, 2, 1, 0, 7, 6, 5],
+      [4, 5, 6, 7, 0, 1, 2],
+      [5, 4, 7, 6, 1, 0, 3],
+      [6, 7, 4, 5, 2, 3, 0],
+    ];
+    assert.deepEqual(calcM_naive(m, n), expected);
+  });
   it("10 x 15", function () {
     const m = 10;
     const n = 15;
@@ -115,3 +129,100 @@ describe("calcAnswer_naive", function () {
   //   t(2e4, 2e4, 1e3, 1e3, 128); // 2889ms
   //   t(28827050410, 35165045587, 7109602, 13719506, 5456283);
 });
+
+const TWO_POW_16 = 65_536;
+const TWO_POW_14 = 16_384; 
+
+function sumM_naive(m: number, n: number): number {
+  const M = calcM_naive(m, n);
+  const a = sumMatrix(M);
+  return a;
+}
+
+describe("sumM_naive", function () {
+  function t(m: number, n: number, a: number) {
+    it(`m=${m}, n=${n} => ${a}`, function () {
+      assert.equal(sumM_naive(m, n), a);
+    });
+  }
+  t(8, 5, 140);
+  t(8, 8, 224);
+  t(25, 31, 11925);
+  t(5, 45, 4968);
+  t(31, 39, 25596);
+  t(545, 435, 67374123);
+  t(1e3, 1e3, 511213536); // 9ms
+  t(1024, 1024, 536346624); // 11ms
+  t(1e4, 1e4, 642122061696); // 507ms
+  t(TWO_POW_14, TWO_POW_14, 2198889037824); // 874ms
+});
+
+
+
+function sumM(m: number, n: number, e = 0): number {
+  if (m === 0 || n === 0) return 0;
+  if (m < n) return sumM(n, m);
+  const p = findPowerOfTwoLte(n);
+  const a_n = (n - 1 + 0) * (n / 2) * n;
+  const a_east = sumM(m - p, p, ?);
+}
+
+describe("sumM", function () {
+  function t(m: number, n: number, a: number) {
+    it(`m=${m}, n=${n} => ${a}`, function () {
+      assert.equal(sumM(m, n), a);
+    });
+  }
+  t(8, 5, 140);
+  t(8, 8, 224);
+  t(25, 31, 11925);
+  t(5, 45, 4968);
+  t(31, 39, 25596);
+  t(545, 435, 67374123);
+  t(1e3, 1e3, 511213536); // 9ms
+  t(1024, 1024, 536346624); // 0.01ms
+  t(1e4, 1e4, 642122061696); // 507ms
+  t(TWO_POW_14, TWO_POW_14, 2198889037824); // 0.02ms
+});
+
+function isPowerOfTwo(x: number) {
+  return (x & (x - 1)) === 0;
+}
+
+describe("isPowerOfTwo", function () {
+  function t(x: number, a: boolean) {
+    it(`x=${x} => ${a}`, function () {
+      assert.equal(isPowerOfTwo(x), a);
+    });
+  }
+  t(1, true); // 2^0
+  t(2, true); // 2^1
+  t(3, false);
+  t(32, true); // 2^5
+  t(65, false);
+});
+
+function findPowerOfTwoLte(x: number) {
+  let a = 1;
+  while (a <= x) a *= 2;
+  return a / 2;
+}
+
+describe("findPowerOfTwoLte", function () {
+  function t(x: number, a: number) {
+    it(`x=${x} => ${a}`, function () {
+      assert.equal(findPowerOfTwoLte(x), a);
+    });
+  }
+  t(1, 1); // 2^0
+  t(2, 2); // 2^1
+  t(3, 2);
+  t(32, 32); // 2^5
+  t(65, 64);
+});
+
+// We will call sqaure matrices that start/finish on power of 2 boundaries "simple matrices".
+
+function sumSimpleMatrix(width: number, start:number): number {
+  return (width - 1 + start) * (width / 2) * width;
+}
