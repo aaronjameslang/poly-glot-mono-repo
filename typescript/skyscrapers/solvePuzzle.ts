@@ -5,10 +5,19 @@ export function solvePuzzle(clues: number[]): Puzzle {
   let puzzle = new Puzzle(clues);
   const str = formatPuzzle(puzzle);
   console.log(str);
+  let grace = 10;
   while (true) {
     console.log("");
     const next = step(puzzle);
-    if (!next) break;
+    if (!next) {
+      grace -= 1;
+      console.log("No progress made, grace left:", grace);
+      if (grace <= 0) {
+        break;
+      }
+      continue;
+    }
+    grace = 10;
     puzzle = next;
     const str = formatPuzzle(puzzle);
     console.log("Step");
@@ -40,17 +49,8 @@ function step(puzzle: Puzzle): Puzzle | undefined {
           exitCode = true;
           return puzzle;
         }
-        if (clueBackwards == 2) {
-          const cell = line.cell(-1);
-          if (!cell.isCertain()) {
-            cell.set(n - 1);
-            // console.log(`Set cell (${x}, ${y}) to ${n - 1}`);
-            exitCode = true;
-            return puzzle;
-          }
-        }
-      } else {
-        // TODO here you can rule out the tallest
+      } else if (clueForwards != undefined) {
+        line.cell(0).eliminate(n);
       }
       if (clueBackwards == 1) {
         const cell = line.cell(-1);
@@ -60,20 +60,34 @@ function step(puzzle: Puzzle): Puzzle | undefined {
           exitCode = true;
           return puzzle;
         }
-        if (clueForwards == 2) {
-          const cell = line.cell(0);
-          if (!cell.isCertain()) {
-            cell.set(n - 1);
-            // console.log(`Set cell (${x}, ${y}) to ${n - 1}`);
-            exitCode = true;
-            return puzzle;
-          }
-        }
-      } else {
-        // TODO here you can rule out the tallest
+      } else if (clueBackwards != undefined) {
+        line.cell(-1).eliminate(n);
       }
 
-      if (clueForwards + clueBackwards == n + 1) {
+      if (line.cell(0).is(n) && clueBackwards == 2) {
+        const cell = line.cell(-1);
+        if (!cell.isCertain()) {
+          cell.set(n - 1);
+          // console.log(`Set cell (${x}, ${y}) to ${n - 1}`);
+          exitCode = true;
+          return puzzle;
+        }
+      }
+      if (line.cell(-1).is(n) && clueForwards == 2) {
+        const cell = line.cell(0);
+        if (!cell.isCertain()) {
+          cell.set(n - 1);
+          // console.log(`Set cell (${x}, ${y}) to ${n - 1}`);
+          exitCode = true;
+          return puzzle;
+        }
+      }
+
+      if (
+        clueForwards &&
+        clueBackwards &&
+        clueForwards + clueBackwards == n + 1
+      ) {
         const cell = line.cell(clueForwards - 1);
         if (!cell.isCertain()) {
           cell.set(n);
@@ -83,6 +97,20 @@ function step(puzzle: Puzzle): Puzzle | undefined {
         }
         1;
       }
+
+      for (let h = 1; h <= n; h += 1) {
+        const cells = line.cells.filter((c) => c.maybe(h));
+        if (cells.length == 1) {
+          const cell = cells[0];
+          if (!cell.isCertain()) {
+            cell.set(h);
+            // console.log(`Set cell (${x}, ${y}) to ${h}`);
+            exitCode = true;
+            return puzzle;
+          }
+        }
+      }
+
       if (line.uncertainty() == 1) {
         const options = line.options();
         if (options.length != 1) throw new Error("Unexpected options length");
@@ -106,6 +134,27 @@ function step(puzzle: Puzzle): Puzzle | undefined {
           // console.log({ x, y, isValidA: validityA, isValidB: validityB });
           return validityA.valid ? puzzleA : puzzleB;
         }
+      }
+    }
+  }
+
+  for (let y = 0; y < n; y += 1) {
+    for (let x = 0; x < n; x += 1) {
+      cursor.at(x, y);
+      const { col, row } = cursor;
+      const cell = cursor.cell();
+      if (cell.isCertain()) {
+        continue;
+      }
+      for (const value of col.values()) {
+        cell.eliminate(value);
+      }
+      for (const value of row.values()) {
+        cell.eliminate(value);
+      }
+      if (cell.isCertain()) {
+        exitCode = true;
+        return puzzle;
       }
     }
   }

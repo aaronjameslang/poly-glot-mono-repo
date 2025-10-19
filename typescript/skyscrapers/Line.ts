@@ -1,5 +1,7 @@
 import { Cell } from "./Cell";
+import { Clue } from "./Clue";
 import { Cursor } from "./Cursor";
+import { isNotNullish } from "./isNotNullish";
 import { Validity } from "./Validity";
 
 export const ORIENTATIONS = ["col", "row"] as const;
@@ -40,7 +42,7 @@ export class Line {
     }
   }
 
-  get clues(): [number, number] {
+  get clues(): [Clue, Clue] {
     const { x, y, X, Y, n } = this.cursor;
     const { clues } = this.cursor.puzzle;
     if (this.orientation === "col") {
@@ -108,24 +110,24 @@ export class Line {
     const countBackwards = this.countVisibleBackwards();
 
     if (this.uncertainty() === 0) {
-      if (countForwards !== clueForwards)
+      if (clueForwards && countForwards !== clueForwards)
         return {
           valid: false,
           reason: `Invalid clue forwards count:${countForwards} != clue:${clueForwards}`,
         };
-      if (countBackwards !== clueBackwards)
+      if (clueBackwards && countBackwards !== clueBackwards)
         return {
           valid: false,
           reason: `Invalid clue backwards count:${countBackwards} != clue:${clueBackwards}`,
         };
     }
 
-    if (countForwards > clueForwards)
+    if (clueForwards && countForwards > clueForwards)
       return {
         valid: false,
         reason: `Invalid clue forwards count:${countForwards} > clue:${clueForwards}`,
       };
-    if (countBackwards > clueBackwards)
+    if (clueBackwards && countBackwards > clueBackwards)
       return {
         valid: false,
         reason: `Invalid clue backwards count:${countBackwards} > clue:${clueBackwards}`,

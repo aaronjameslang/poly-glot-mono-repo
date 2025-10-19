@@ -1,5 +1,5 @@
 export class Cell {
-  private readonly bits: boolean[];
+  readonly bits: boolean[];
 
   constructor(n: number, bits?: boolean[]) {
     this.bits = bits ?? Array.from({ length: n }, () => true);
@@ -14,11 +14,15 @@ export class Cell {
   }
 
   is(value: number): boolean {
-    return this.uncertainty() == 0 && this.bits[value - 1];
+    return this.uncertainty() == 0 && this.maybe(value);
   }
 
   isCertain(): boolean {
     return this.value !== undefined;
+  }
+
+  maybe(value: number): boolean {
+    return this.bits[value - 1];
   }
 
   set(value: number) {

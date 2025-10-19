@@ -1,17 +1,18 @@
 import { Cell } from "./Cell";
 import { Cursor } from "./Cursor";
+import { Clue } from "./Clue";
 import { Validity } from "./Validity";
 
 export class Puzzle {
-  readonly clues: readonly number[];
+  readonly clues: readonly (number | undefined)[];
   private readonly grid: Cell[];
   readonly n: number;
   readonly cursor = new Cursor(this);
 
-  constructor(clues: readonly number[], cells?: Cell[]) {
+  constructor(clues: readonly Clue[], cells?: Cell[]) {
     const n = clues.length / 4;
 
-    this.clues = Object.freeze(clues);
+    this.clues = Object.freeze(clues.map((c) => c || undefined));
     this.n = n;
     this.grid = cells
       ? cells
