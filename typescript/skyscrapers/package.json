@@ -1,0 +1,12 @@
+{
+  "name": "skyscrapers",
+  "scripts": {
+    "test": "bun test ."
+  },
+  "dependencies": {
+    "bun": "^1.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.8.1"
+  }
+}
