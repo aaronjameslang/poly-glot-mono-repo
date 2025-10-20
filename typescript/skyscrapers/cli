@@ -1,7 +1,7 @@
 #! /usr/bin/env bun
 
-import { solvePuzzle } from "./solvePuzzle";
-import { formatPuzzle } from "./format";
+import { solvePuzzle } from "./src/solvePuzzle";
+import { formatPuzzle } from "./src/format";
 
 /**
  * Simple CLI for solving skyscrapers puzzles

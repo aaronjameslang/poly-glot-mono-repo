@@ -10,7 +10,9 @@ export class Cell {
   }
 
   eliminate(value: number) {
+    const prev = this.bits[value - 1];
     this.bits[value - 1] = false;
+    return prev;
   }
 
   is(value: number): boolean {

@@ -1,11 +1,12 @@
 import { formatPuzzle } from "./format";
 import { Puzzle } from "./Puzzle";
+import { eliminate } from "./strategies/eliminate";
 
 export function solvePuzzle(clues: number[]): Puzzle {
   let puzzle = new Puzzle(clues);
   const str = formatPuzzle(puzzle);
   console.log(str);
-  let grace = 10;
+  let grace = 3;
   while (true) {
     console.log("");
     const next = step(puzzle);
@@ -17,7 +18,7 @@ export function solvePuzzle(clues: number[]): Puzzle {
       }
       continue;
     }
-    grace = 10;
+    grace = 3;
     puzzle = next;
     const str = formatPuzzle(puzzle);
     console.log("Step");
@@ -138,25 +139,8 @@ function step(puzzle: Puzzle): Puzzle | undefined {
     }
   }
 
-  for (let y = 0; y < n; y += 1) {
-    for (let x = 0; x < n; x += 1) {
-      cursor.at(x, y);
-      const { col, row } = cursor;
-      const cell = cursor.cell();
-      if (cell.isCertain()) {
-        continue;
-      }
-      for (const value of col.values()) {
-        cell.eliminate(value);
-      }
-      for (const value of row.values()) {
-        cell.eliminate(value);
-      }
-      if (cell.isCertain()) {
-        exitCode = true;
-        return puzzle;
-      }
-    }
-  }
+  const p = eliminate(puzzle);
+  if (p) return p;
+
   return undefined;
 }
